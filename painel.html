@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquivador</title>
+<style>
+  :root { --azul:#0b5cad; --azul-esc:#08427d; --fundo:#f3f5f8; --borda:#d5dbe3; --texto:#1c2430; --suave:#5d6978; --ok:#1c7c43; --alerta:#a15c00; --erro:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 "Segoe UI", system-ui, sans-serif; color:var(--texto); background:var(--fundo); }
+  header { background:var(--azul); color:#fff; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:19px; margin:0; font-weight:600; }
+  #selo { padding:5px 12px; border-radius:14px; font-size:13px; font-weight:600; background:#fff; color:var(--suave); }
+  #selo.on { color:var(--ok); } #selo.teste { color:var(--alerta); }
+  main { max-width:1080px; margin:0 auto; padding:20px 24px 40px; display:grid; gap:18px; }
+  section { background:#fff; border:1px solid var(--borda); border-radius:8px; padding:18px 20px; }
+  h2 { font-size:16px; margin:0 0 4px; }
+  .dica { color:var(--suave); font-size:13px; margin:0 0 12px; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input[type=text], input[type=password] { width:100%; padding:9px 10px; border:1px solid var(--borda); border-radius:6px; font:inherit; }
+  input:focus-visible, button:focus-visible { outline:3px solid #7fb2ea; outline-offset:1px; }
+  .marca { font-size:13px; margin-top:3px; min-height:18px; }
+  .marca.ok { color:var(--ok); } .marca.ruim { color:var(--erro); }
+  .linha { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:16px; }
+  button { font:inherit; font-weight:600; padding:9px 16px; border-radius:6px; border:1px solid var(--azul); background:#fff; color:var(--azul); cursor:pointer; }
+  button.principal { background:var(--azul); color:#fff; }
+  button.principal:hover { background:var(--azul-esc); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .check { display:flex; gap:8px; align-items:flex-start; margin-top:14px; font-weight:400; }
+  .check input { margin-top:3px; width:17px; height:17px; }
+  .numeros { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .num { border:1px solid var(--borda); border-radius:6px; padding:10px 12px; }
+  .num b { display:block; font-size:22px; } .num span { color:var(--suave); font-size:13px; }
+  #aviso { display:none; background:#fdecea; border:1px solid #f1b5b0; color:var(--erro); border-radius:6px; padding:10px 12px; }
+  .rolagem { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--borda); vertical-align:top; }
+  th { color:var(--suave); font-weight:600; white-space:nowrap; }
+  td.sit-ok { color:var(--ok); font-weight:600; } td.sit-pend { color:var(--alerta); font-weight:600; }
+  .vazio { color:var(--suave); padding:14px 0; }
+</style>
+</head>
+<body>
+<header><h1>Arquivador <span id="empresa"></span> <span id="versao" style="font-weight:400;font-size:13px;opacity:.85"></span></h1><span id="selo">Desligado</span></header>
+<main>
+  <div id="aviso" role="alert"></div>
+
+  <section>
+    <h2>1. Configuração</h2>
+    <p class="dica">Preencha uma vez. Para copiar o caminho de uma pasta, abra a pasta no Windows, clique na barra de endereço e copie.</p>
+    <label for="entrada">Pasta onde o scanner salva</label>
+    <input type="text" id="entrada" placeholder="Exemplo: \\SERVIDOR\Scanner\Entrada" autocomplete="off">
+    <div class="marca" id="m-entrada"></div>
+    <label for="destino">Pasta onde os arquivos renomeados serão guardados</label>
+    <input type="text" id="destino" placeholder="Exemplo: \\SERVIDOR\Documentos\Arquivados" autocomplete="off">
+    <div class="marca" id="m-destino"></div>
+    <label for="planilha">Planilha de log (opcional)</label>
+    <input type="text" id="planilha" placeholder="Em branco: cria LOG DO ARQUIVADOR.xlsx dentro da pasta de destino" autocomplete="off">
+    <label for="chave">Chave da IA, para ler os papéis preenchidos à mão</label>
+    <input type="password" id="chave" placeholder="Cole a chave aqui" autocomplete="off">
+    <div class="marca" id="m-chave"></div>
+    <label class="check"><input type="checkbox" id="teste"><span><b>Modo teste.</b> O robô só anota na planilha o nome que daria. Não move nem renomeia nenhum arquivo.</span></label>
+    <div class="linha">
+      <button class="principal" id="salvar">Salvar</button>
+      <button id="ligar">Ligar o robô</button>
+      <span id="msg" class="dica" style="margin:0"></span>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Situação</h2>
+    <div class="numeros" style="margin-top:10px">
+      <div class="num"><b id="n-entrada">0</b><span>PDFs na pasta do scanner</span></div>
+      <div class="num"><b id="n-pend">0</b><span>Pendentes para conferir</span></div>
+      <div class="num"><b id="n-ciclo" style="font-size:16px;line-height:33px">nunca</b><span>Última verificação</span></div>
+    </div>
+    <div class="linha">
+      <button data-abrir="planilha">Abrir planilha de log</button>
+      <button data-abrir="pendentes">Abrir pasta de pendentes</button>
+      <button data-abrir="destino">Abrir pasta de destino</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Últimos documentos</h2>
+    <p class="dica">Desde que o programa foi aberto. O histórico completo fica na planilha de log.</p>
+    <div class="rolagem"><table>
+      <thead><tr><th>Quando</th><th>Arquivo original</th><th>Tipo</th><th>Nome novo</th><th>Situação</th><th>Observação</th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table></div>
+    <div class="vazio" id="vazio">Nenhum documento processado ainda.</div>
+  </section>
+
+  <section>
+    <h2>4. Atualização</h2>
+    <p class="dica" id="at-texto" style="margin-bottom:0"></p>
+    <div class="linha">
+      <button id="at-procurar">Procurar atualização</button>
+      <button class="principal" id="at-aplicar" style="display:none">Atualizar agora</button>
+      <span id="at-msg" class="dica" style="margin:0"></span>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let primeira = true, ligado = false, versaoAntes = '', aguardando = false;
+async function post(rota, dado) { const r = await fetch(rota, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(dado)}); return r.json(); }
+function txt(el, t) { el.textContent = t; }
+async function atualizar() {
+  let s; try { s = await (await fetch('/api/status')).json(); } catch (e) { $('aviso').style.display='block'; txt($('aviso'), aguardando ? 'Atualizando. Esta página volta sozinha em instantes.' : 'O programa não está respondendo. Abra o Arquivador de novo.'); return; }
+  const c = s.cfg; ligado = c.ligado; txt($('versao'), 'versão ' + s.versao);
+  if (versaoAntes && versaoAntes !== s.versao) { location.reload(); return; }
+  versaoAntes = s.versao; txt($('empresa'), s.empresa || ''); document.title = 'Arquivador ' + (s.empresa || '');
+  const a = s.atualizacao || {}; let t = 'Você está na versão ' + s.versao + '.';
+  if (s.atualizando) t = 'Atualizando. Se houver um papel em leitura, o robô termina antes. Esta página volta sozinha.';
+  else if (a.situacao === 'nova') t += ' Existe a versão ' + a.versao + (a.novidades ? ': ' + a.novidades : '.');
+  else if (a.situacao === 'em_dia') t += ' É a mais recente (conferido em ' + a.quando + ').';
+  else if (a.situacao === 'erro') t += ' ' + a.detalhe;
+  else if (a.situacao === 'sem_endereco') t += ' Este computador ainda não tem o endereço das atualizações.';
+  txt($('at-texto'), t); $('at-aplicar').style.display = (a.situacao === 'nova' && !s.atualizando) ? '' : 'none'; $('at-procurar').disabled = !!s.atualizando;
+  if (primeira) { $('entrada').value=c.entrada; $('destino').value=c.destino; $('planilha').value=c.planilha; $('teste').checked=c.modo_teste; primeira=false; }
+  txt($('m-chave'), c.tem_chave ? 'Chave já salva. Deixe em branco para manter.' : 'Sem chave: os papéis preenchidos à mão vão para pendentes.');
+  for (const k of ['entrada','destino']) {
+    const ruim = s.problemas.find(p => p.toLowerCase().includes(k==='entrada'?'scanner':'destino'));
+    const m = $('m-'+k); m.className = 'marca ' + (c[k] ? (ruim?'ruim':'ok') : ''); txt(m, c[k] ? (ruim || 'Pasta encontrada') : '');
+  }
+  const selo = $('selo'); selo.className = ligado ? (c.modo_teste?'teste':'on') : '';
+  txt(selo, ligado ? (c.modo_teste ? 'Ligado em modo teste' : 'Ligado') : 'Desligado');
+  txt($('ligar'), ligado ? 'Desligar o robô' : 'Ligar o robô'); $('ligar').disabled = !ligado && s.problemas.length > 0;
+  txt($('n-entrada'), s.na_entrada); txt($('n-pend'), s.pendentes); txt($('n-ciclo'), s.ultimo_ciclo || 'nunca');
+  const avisos = [...s.problemas.filter(p => /Tesseract|diferentes|relógio|disco/.test(p)), s.erro].filter(Boolean);
+  $('aviso').style.display = avisos.length ? 'block' : 'none'; txt($('aviso'), avisos.join(' · '));
+  const tb = $('linhas'); tb.replaceChildren(); $('vazio').style.display = s.recentes.length ? 'none' : 'block';
+  for (const l of s.recentes) {
+    const tr = document.createElement('tr');
+    [l[0], l[1], l[2], l[3], l[6], l[7]].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i===4) td.className = /arquiv/i.test(v) ? 'sit-ok' : 'sit-pend'; tr.appendChild(td); });
+    tb.appendChild(tr);
+  }
+}
+$('salvar').onclick = async () => {
+  const d = {entrada:$('entrada').value, destino:$('destino').value, planilha:$('planilha').value, modo_teste:$('teste').checked};
+  if ($('chave').value) d.chave_api = $('chave').value;
+  await post('/api/config', d); $('chave').value=''; txt($('msg'), 'Salvo.'); setTimeout(() => txt($('msg'), ''), 3000); atualizar();
+};
+$('ligar').onclick = async () => { await post('/api/config', {ligado: !ligado}); atualizar(); };
+document.querySelectorAll('[data-abrir]').forEach(b => b.onclick = async () => { const r = await post('/api/abrir', {o:b.dataset.abrir}); if (!r.ok) { txt($('msg'), r.erro || 'Não foi possível abrir.'); setTimeout(() => txt($('msg'), ''), 3000); } });
+$('at-procurar').onclick = async () => { txt($('at-msg'), 'Procurando...'); await post('/api/atualizar', {acao:'procurar'}); txt($('at-msg'), ''); atualizar(); };
+$('at-aplicar').onclick = async () => {
+  txt($('at-msg'), 'Baixando e testando a versão nova...'); $('at-aplicar').disabled = true;
+  const r = await post('/api/atualizar', {acao:'aplicar'}); $('at-aplicar').disabled = false; txt($('at-msg'), r.ok ? '' : (r.msg || '')); aguardando = !!r.ok; atualizar();
+};
+atualizar(); setInterval(atualizar, 5000);
+</script>
+</body>
+</html>

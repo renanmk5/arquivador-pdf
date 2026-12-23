@@ -1,0 +1,36 @@
+ARQUIVADOR - versao 2.7 (23/12/2026)
+
+PARA ATUALIZAR
+- Abra o painel e va ate "4. Atualizacao". Clique em "Procurar atualizacao" e depois em "Atualizar agora".
+  Pastas, chave e historico continuam. Se a versao nova nao ligar, o programa volta sozinho para a anterior.
+
+PARA LER DE NOVO UM PAPEL QUE FICOU EM PENDENTES
+- Arraste o PDF da pasta PENDENTES de volta para a pasta do scanner.
+
+INSTALAR EM OUTRO COMPUTADOR
+- Baixe o arquivo "Instalar Arquivador.bat" e de dois cliques nele. Precisa de internet.
+  Ele cria C:\SCANNER (onde o scanner salva), C:\DESTINO SCANNER (arquivos prontos)
+  e o icone do Arquivador na area de trabalho, que abre o painel. O robo ja fica ligado.
+
+COMO ESCANEAR
+- Um documento (ou um lote do mesmo tipo) por vez. Nao misture tipos no mesmo escaneamento.
+- Lotes que ficam num arquivo so: cartao de ponto, autorizacoes de entrada e saida, certificados de uma pessoa.
+- Use 300 dpi no scanner. Com menos que isso o robo le pior e manda mais papel para PENDENTES.
+- Folha torta ou de cabeca para baixo o robo endireita sozinho. Folha muito apagada ou amassada pode ir para PENDENTES.
+- Escaneie o CARTAO DE PONTO do mes antes dos outros papeis de pessoal: e dele que o robo tira a lista de colaboradores.
+
+NO DIA A DIA
+- O robo liga sozinho quando o computador liga. Nao precisa abrir nada.
+- Para ver o painel: icone do Arquivador na area de trabalho.
+- O historico completo fica na planilha LOG DO ARQUIVADOR.xlsx, dentro da pasta de destino.
+- O que o robo nao conseguiu ler vai para a pasta PENDENTES.
+- Uma copia intocada de cada escaneamento fica em ORIGINAIS.
+- Papeis de pessoal (atestado, declaracao, EPI, ponto, certificados, autorizacoes) ficam na pasta PESSOAL,
+  com PENDENTES e ORIGINAIS proprios.
+- Papeis preenchidos a mao so sao lidos se a chave da IA estiver colada no painel.
+
+SE ALGO DER ERRADO
+- "Tesseract nao esta instalado": baixe o instalador em https://github.com/UB-Mannheim/tesseract/wiki
+  e instale com as opcoes padrao.
+- O robo so funciona com este computador ligado. O que for escaneado com ele desligado
+  e processado quando ele ligar.

@@ -1,0 +1,10 @@
+{
+ "versao": "2.7",
+ "novidades": "Botão de atualização no painel.",
+ "arquivos": {
+  "arquivador.py": "47727397de2447b97f4cd45ed5a7a32c808e503ac7f2c561b9a0f8139af1f064",
+  "painel.html": "6a5538f0126a9e164715cf54c2eb8f1f9ad0d62277c8bf9604167659841300f3",
+  "LEIA-ME.txt": "6c474a350fb0a9b5aa486910f2bf0c8ff6c3719f0397396f36bd86976811ae18",
+  "arquivador.ico": "f5f4a8023df775e6c00a0f9b98a08bffcf075ea3029fb66fe3a022befdfb6f4b"
+ }
+}

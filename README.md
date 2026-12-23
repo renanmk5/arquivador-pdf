@@ -1,2 +1,3 @@
-# arquivador-pdf
-Arquivador de PDF
+# Arquivador de PDF
+
+Lê PDFs escaneados, dá nome e arquiva. Uso interno.
